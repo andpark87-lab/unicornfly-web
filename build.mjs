@@ -23,14 +23,16 @@ for (const f of readdirSync(here)) if (!keep.has(f)) rmSync(join(here, f), { rec
 
 cpSync(join(game, 'dist'), here, { recursive: true });
 
-// ONE store registers this URL as a web game and checks that its H5 SDK is up before the game
-// runs, so the boot module goes in ahead of the bundle vite emitted. Module scripts run in
-// document order, which is what puts the SDK bridge first.
+// ONE store registers this URL as a web game and checks that its H5 SDK loads before the game
+// does, so onestore-boot.js is inlined ahead of the bundle vite emitted. Inlined, not linked:
+// the SDK's import URL then sits in the page source where a check that reads the HTML can see
+// it, and module scripts run in document order, which puts the SDK bridge first.
 const page = join(here, 'index.html');
 const html = readFileSync(page, 'utf8');
-const tag = '<script type="module" src="./onestore-boot.js"></script>';
+const boot = readFileSync(join(here, 'onestore-boot.js'), 'utf8');
 const bundle = html.match(/<script type="module"[^>]*src="\.\/assets\/[^"]+"><\/script>/);
 if (!bundle) throw new Error('could not find the game bundle script tag in index.html');
+const tag = `<script type="module">\n${boot}\n    </script>`;
 writeFileSync(page, html.replace(bundle[0], `${tag}\n    ${bundle[0]}`));
 
 // Without this, GitHub Pages runs Jekyll, which skips files and folders starting with an underscore.
