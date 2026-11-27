@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#BFE3FF" />
+    <title>날아라 유니콘</title>
+    <script type="module" crossorigin src="./assets/index-CzWRg-F-.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DeDhqEfN.css">
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game" aria-label="날아라 유니콘 게임 화면"></canvas>
+
+      <div id="hud">
+        <!-- Top-left row; Toss's "more" and close (X) buttons own the top-right. -->
+        <div id="hud-left">
+          <button id="btn-shop" class="icon-btn pill-btn" aria-label="아이템 상점 열기">🛒 상점</button>
+          <button id="btn-music" class="icon-btn toggle-btn" aria-label="배경음악 끄기" aria-pressed="true">🎵</button>
+          <button id="btn-sfx" class="icon-btn toggle-btn" aria-label="효과음 끄기" aria-pressed="true">🔊</button>
+          <button id="btn-pause" class="icon-btn" aria-label="일시정지">⏸</button>
+          <div id="hud-hearts" class="hearts-pill" aria-label="남은 하트"></div>
+        </div>
+        <div id="score" aria-live="polite">0</div>
+        <div id="score-label">점수</div>
+        <div id="stage-hud" class="hidden">
+          <span id="stage-label">스테이지 1</span>
+          <span class="progress" aria-hidden="true"><i id="stage-progress"></i></span>
+          <b id="stage-count">기둥 0/25</b>
+          <span id="stage-stars" class="stage-stars" aria-label="이번 판 별">☆☆☆</span>
+        </div>
+        <div id="combo-chip" class="combo-chip hidden" aria-live="polite"></div>
+        <div id="effects" aria-live="polite"></div>
+        <div id="item-bar" class="hidden" aria-label="아이템"></div>
+      </div>
+
+      <section id="screen-title" class="overlay">
+        <div class="card">
+          <h1>날아라 유니콘</h1>
+          <p>
+            화면을 탭해서 날아오르세요!<br />기둥 25개를 지나면 클리어, 틈 한가운데로 지날수록 점수가 높아요.
+          </p>
+          <button id="btn-nick" class="nick-row">
+            <span id="title-nick">플레이어</span>
+            <span class="nick-edit">닉네임 바꾸기</span>
+          </button>
+          <div class="stats">
+            <span>클리어 <b id="title-progress">0</b>/50</span>
+            <span>★ <b id="title-stars">0</b>/150</span>
+            <span>점수 <b id="title-points">0</b></span>
+            <span class="hearts-group">
+              <span class="hearts" data-hearts></span>
+              <button class="unlimited-btn" data-unlimited>♾️ 3분 무제한</button>
+            </span>
+          </div>
+          <button id="btn-start" class="cta">스테이지 1 시작</button>
+          <div class="endless-row">
+            <button id="btn-endless" class="cta endless">⚡ 무한 코스</button>
+            <button id="btn-endless-records" class="ghost endless-records" aria-label="무한 코스 기록 보기">📊</button>
+          </div>
+          <div class="ad-offer hidden" data-ad-offer>
+            <p class="ad-msg">하트를 모두 썼어요.<br />광고를 보면 하트 3개를 받아요.</p>
+            <button class="cta ad-btn" data-ad-btn>광고 보고 하트 3개 받기</button>
+            <p class="ad-note">최고 기록은 그대로 유지돼요.</p>
+          </div>
+          <button class="ghost" data-open-stages>스테이지 선택</button>
+          <button id="btn-rank" class="ghost hidden">🏆 순위</button>
+          <button class="ghost shop-link" data-open-shop>🛒 아이템 상점</button>
+        </div>
+      </section>
+
+      <section id="screen-pause" class="overlay hidden">
+        <div class="card">
+          <h2>일시정지</h2>
+          <button id="btn-resume" class="cta">계속하기</button>
+          <button class="ghost shop-link" data-open-shop>🛒 아이템 상점</button>
+          <button id="btn-quit" class="ghost">그만하기</button>
+        </div>
+      </section>
+
+      <section id="screen-over" class="overlay hidden">
+        <div class="card">
+          <p id="over-stage" class="stage-sub">스테이지 1</p>
+          <h2>아쉬워요!</h2>
+          <div class="scores">
+            <div><span>지난 기둥</span><b id="over-score">0</b></div>
+            <div><span>최고 기둥</span><b id="over-best">0</b></div>
+          </div>
+          <p class="run-points">이번 점수 <b id="over-points">0</b></p>
+          <p id="over-stars" class="best-line"></p>
+          <p id="new-best" class="new-best hidden">✨ 새로운 최고 기록! ✨</p>
+          <div class="hearts-row">
+            <span>남은 하트</span>
+            <span class="hearts-group">
+              <span class="hearts" data-hearts></span>
+              <button class="unlimited-btn" data-unlimited>♾️ 3분 무제한</button>
+            </span>
+          </div>
+          <button id="btn-retry" class="cta">다시 하기</button>
+          <div class="ad-offer hidden" data-ad-offer>
+            <p class="ad-msg">하트를 모두 썼어요.<br />광고를 보면 하트 3개를 받아요.</p>
+            <button class="cta ad-btn" data-ad-btn>광고 보고 하트 3개 받기</button>
+            <p class="ad-note">최고 기록은 그대로 유지돼요.</p>
+          </div>
+          <button class="ghost" data-open-stages>스테이지 선택</button>
+          <button class="ghost shop-link" data-open-shop>🛒 아이템 상점</button>
+        </div>
+      </section>
+
+      <section id="screen-clear" class="overlay hidden">
+        <div class="card">
+          <div class="logo">🎉</div>
+          <p id="clear-world" class="stage-sub"></p>
+          <h2 id="clear-title">스테이지 1 클리어!</h2>
+          <p id="clear-sub">25개의 기둥을 모두 지났어요.</p>
+          <div class="rank-row">
+            <div id="clear-stars" class="star-badge" data-stars="1">★☆☆</div>
+            <div class="rank-info">
+              <b id="clear-points">0</b>
+              <span id="clear-best">최고 0</span>
+            </div>
+          </div>
+          <div class="score-breakdown">
+            <span id="clear-judge"></span>
+            <span id="clear-combo"></span>
+            <b id="clear-next"></b>
+          </div>
+          <div id="clear-bonus" class="bonus-card hidden">
+            <div id="bonus-icon" class="bonus-icon" aria-hidden="true">🎁</div>
+            <div class="bonus-body">
+              <b id="bonus-title">보너스 아이템!</b>
+              <span id="bonus-text"></span>
+            </div>
+          </div>
+          <p id="bonus-progress" class="bonus-progress"></p>
+          <button id="btn-next" class="cta">다음 스테이지</button>
+          <button id="btn-share" class="ghost hidden">기록 공유</button>
+          <button class="ghost" data-open-stages>스테이지 선택</button>
+          <button class="ghost shop-link" data-open-shop>🛒 아이템 상점</button>
+        </div>
+      </section>
+
+      <section id="screen-stages" class="overlay shop hidden" role="dialog" aria-modal="true" aria-labelledby="stages-title">
+        <div class="card shop-card">
+          <div class="shop-head">
+            <h2 id="stages-title">스테이지 선택</h2>
+            <button id="btn-stages-close" class="close-btn" aria-label="스테이지 선택 닫기">✕</button>
+          </div>
+          <div id="unlock-offer" class="shop-item bundle unlock-offer">
+            <div class="shop-icon" aria-hidden="true">🔓</div>
+            <div class="shop-info">
+              <b>모든 스테이지 열기</b>
+              <span>50개 스테이지를 바로 열어요. 한 번 사면 계속 유지돼요.</span>
+            </div>
+            <button id="btn-unlock-all" class="buy-btn">9,900원</button>
+          </div>
+          <p id="unlock-owned" class="unlock-owned hidden">🔓 모든 스테이지가 열려 있어요.</p>
+          <button id="btn-stages-endless" class="cta endless stages-endless">⚡ 무한 코스 달리기</button>
+          <p id="stages-sub" class="shop-sub">월드마다 첫 스테이지는 처음부터 열려 있어요. 클리어하면 다음 스테이지가 열려요.</p>
+          <p class="shop-sub boss-legend">🔥 보스 스테이지: 아주 좁거나 빠르게 움직이는 기둥이 나와요. 아이템을 쓰면 훨씬 쉬워져요.</p>
+          <p id="stages-bonus" class="bonus-progress"></p>
+          <div id="stage-grid"></div>
+          <button id="btn-reset" class="ghost reset-link">진행 초기화</button>
+        </div>
+      </section>
+
+      <!-- Stand-in shown only outside the Toss app, where real ads can't load. -->
+      <section id="screen-ad" class="overlay ad-sim hidden" aria-live="polite">
+        <div class="card">
+          <p class="ad-tag">테스트용 광고 화면</p>
+          <div class="logo">📺</div>
+          <h2>광고 시청 중</h2>
+          <p>토스 앱에서는 실제 보상형 광고가 나와요.</p>
+          <div class="ad-bar"><i id="ad-progress"></i></div>
+          <p class="ad-count"><b id="ad-count">3</b>초 남았어요</p>
+        </div>
+      </section>
+
+      <section id="screen-shop" class="overlay shop hidden" role="dialog" aria-modal="true" aria-labelledby="shop-title">
+        <div class="card shop-card">
+          <div class="shop-head">
+            <h2 id="shop-title">상점</h2>
+            <button id="btn-shop-close" class="close-btn" aria-label="상점 닫기">✕</button>
+          </div>
+          <div id="shop-main">
+            <p class="shop-sub">광고를 보면 아이템을 받아요. 게임 중 화면 아래 버튼으로 써요.</p>
+            <ul id="shop-list" class="shop-list"></ul>
+            <button id="btn-history" class="ghost">받은 내역</button>
+          </div>
+          <div id="shop-history" class="hidden">
+            <ul id="history-list" class="history-list"></ul>
+            <button id="btn-history-back" class="ghost">상점으로 돌아가기</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Stand-in checkout shown only outside the Toss app; nothing is charged. -->
+      <section id="screen-pay" class="overlay pay hidden" role="dialog" aria-modal="true" aria-labelledby="pay-title">
+        <div class="card">
+          <p class="ad-tag">테스트 결제 · 실제로 결제되지 않아요</p>
+          <div id="pay-icon" class="logo"></div>
+          <h2 id="pay-title"></h2>
+          <p id="pay-price" class="pay-price"></p>
+          <div class="row">
+            <button id="btn-pay-cancel" class="ghost">취소</button>
+            <button id="btn-pay-ok" class="cta">결제하기</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="screen-reset" class="overlay reset hidden" role="dialog" aria-modal="true" aria-labelledby="reset-title">
+        <div class="card">
+          <h2 id="reset-title">처음부터 다시 할까요?</h2>
+          <p id="reset-desc">클리어 기록, 최고 점수, 별, 하트가 처음 상태로 돌아가요.<br />구매한 아이템과 모든 스테이지 열기, 무제한 하트는 그대로 남아요.</p>
+          <div class="row">
+            <button id="btn-reset-no" class="ghost">취소</button>
+            <button id="btn-reset-yes" class="cta">초기화</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- How to play: shown when stage 1 begins; each tap shows the next message. -->
+      <section id="screen-guide" class="overlay guide hidden" aria-live="polite">
+        <div class="card guide-card">
+          <div id="guide-icon" class="logo" aria-hidden="true">🦄</div>
+          <h2 id="guide-title">이렇게 날아요</h2>
+          <div id="guide-body" class="guide-body"></div>
+          <div id="guide-dots" class="guide-dots" aria-hidden="true"></div>
+          <p id="guide-next" class="guide-next">탭해서 다음 ›</p>
+        </div>
+        <button id="btn-guide-skip" class="guide-skip">건너뛰기</button>
+      </section>
+
+      <section id="screen-nick" class="overlay nick hidden" role="dialog" aria-modal="true" aria-labelledby="nick-title">
+        <div class="card">
+          <div class="logo" aria-hidden="true">🦄</div>
+          <h2 id="nick-title">닉네임을 정해주세요</h2>
+          <p>기록이 이 닉네임으로 저장돼요.</p>
+          <input id="nick-input" class="nick-input" type="text" maxlength="12" placeholder="유니콘 조련사" aria-label="닉네임" />
+          <button id="btn-nick-save" class="cta">저장</button>
+          <button id="btn-nick-cancel" class="ghost">취소</button>
+        </div>
+      </section>
+
+      <div id="banner-slot" class="banner-slot hidden" aria-label="광고"></div>
+
+      <section id="screen-endless" class="overlay endless-screen hidden" role="dialog" aria-modal="true" aria-labelledby="endless-title">
+        <div class="card">
+          <div class="shop-head">
+            <h2 id="endless-title">⚡ 무한 코스 기록</h2>
+            <button id="btn-endless-close" class="close-btn" aria-label="기록 닫기">✕</button>
+          </div>
+          <p class="shop-sub">기둥 150개를 모두 지나면 끝이에요. 10개마다 10%씩 빨라져요.</p>
+          <div class="endless-best">
+            <div><span>최고 점수</span><b id="endless-score">0</b></div>
+            <div><span>최다 기둥</span><b id="endless-passed">0</b></div>
+          </div>
+          <p class="endless-runs">달린 횟수 <b id="endless-runs">0</b>번</p>
+          <p id="endless-empty" class="endless-empty hidden">아직 기록이 없어요. 한 번 달려 볼까요?</p>
+          <button id="btn-endless-start" class="cta endless">⚡ 무한 코스 달리기</button>
+        </div>
+      </section>
+
+      <section id="screen-god" class="overlay god hidden" role="dialog" aria-modal="true" aria-labelledby="god-title">
+        <div class="card">
+          <div class="logo" aria-hidden="true">👑</div>
+          <h2 id="god-title">당신은 신의 영역에 도달했습니다</h2>
+          <p class="god-msg">축하 드립니다.<br />이제 자유롭게 날아가세요.</p>
+          <div class="scores">
+            <div><span>지난 기둥</span><b id="god-passed">0</b></div>
+            <div><span>점수</span><b id="god-points">0</b></div>
+          </div>
+          <button id="btn-god-again" class="cta endless">⚡ 다시 달리기</button>
+          <button id="btn-god-title" class="ghost">처음 화면으로</button>
+        </div>
+      </section>
+
+      <div id="toast" class="toast hidden" role="status"></div>
+
+      <section id="screen-exit" class="overlay hidden">
+        <div class="card">
+          <h2>게임을 종료할까요?</h2>
+          <p>진행 중인 게임은 저장되지 않아요.</p>
+          <div class="row">
+            <button id="btn-exit-no" class="ghost">취소</button>
+            <button id="btn-exit-yes" class="cta">종료</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </body>
+</html>
